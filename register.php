@@ -31,22 +31,29 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register</title>
+    <link rel="stylesheet" href="style2.css">
 </head>
 <body>
-   <h1>Register</h1>
-   <?php if ($message !== ""): ?>
-       <p><?= htmlspecialchars($message, ENT_QUOTES, "UTF-8") ?></p>
-   <?php endif; ?>
-   <form method="post" action="register.php">
-       <label>Username:</label><br>
-       <input type="text" name="username" maxlength="15" placeholder="Enter your username" required><br><br>
-       <label>Email:</label><br>
-       <input type="email" name="email" maxlength="20" placeholder="Enter your email" required><br><br>
-       <label>Address:</label><br>
-       <input type="text" name="address" maxlength="20" placeholder="Enter your address" required><br><br>
-       <label>Password:</label><br>
-       <input type="password" name="password" placeholder="Enter your password" required><br><br>
-       <button type="submit">Submit</button>
-   </form>
+    <main class="auth-page">
+        <section class="auth-card">
+            <h1>Create account</h1>
+            <p>Join Techva to get started.</p>
+            <?php if ($message !== ""): ?>
+                <p class="auth-message" role="status"><?= htmlspecialchars($message, ENT_QUOTES, "UTF-8") ?></p>
+            <?php endif; ?>
+            <form method="post" action="register.php">
+                <label for="username">Username</label>
+                <input id="username" type="text" name="username" maxlength="15" placeholder="Enter your username" autocomplete="username" required>
+                <label for="email">Email</label>
+                <input id="email" type="email" name="email" maxlength="20" placeholder="Enter your email" autocomplete="email" required>
+                <label for="address">Address</label>
+                <input id="address" type="text" name="address" maxlength="20" placeholder="Enter your address" autocomplete="street-address" required>
+                <label for="password">Password</label>
+                <input id="password" type="password" name="password" placeholder="Create a password" autocomplete="new-password" required>
+                <button type="submit">Create account</button>
+            </form>
+            <a href="login.php">Already have an account? Sign in</a>
+        </section>
+    </main>
 </body>
 </html>

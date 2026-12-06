@@ -4,9 +4,12 @@ session_start();
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Techva Navbar</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Techva</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <script src="script.js" defer></script>
 </head>
 <body>
 <nav class="navbar">
@@ -77,7 +80,6 @@ session_start();
                     <h3>Electronics</h3>
                     <p class="product-date">Date: 20 Nov 2026</p>
                     <div class="product-info">
-                        <span>⭐ 4.8 Rating</span>
                         <button class="fav-btn" onclick="toggleFavorite(this)">
                             <i class="fa-regular fa-heart"></i>
                         </button>
@@ -94,7 +96,6 @@ session_start();
                     <h3>Fashion</h3>
                     <p class="product-date">Date: 20 Nov 2026</p>
                     <div class="product-info">
-                        <span>⭐ 4.5 Rating</span>
                         <button class="fav-btn" onclick="toggleFavorite(this)">
                             <i class="fa-regular fa-heart"></i>
                         </button>
@@ -111,7 +112,6 @@ session_start();
                     <h3>Shoes</h3>
                     <p class="product-date">Date: 20 Nov 2026</p>
                     <div class="product-info">
-                        <span>⭐ 4.7 Rating</span>
                         <button class="fav-btn" onclick="toggleFavorite(this)">
                             <i class="fa-regular fa-heart"></i>
                         </button>
@@ -128,7 +128,6 @@ session_start();
                     <h3>Accessories</h3>
                     <p class="product-date">Date: 20 Nov 2026</p>
                     <div class="product-info">
-                        <span>⭐ 4.9 Rating</span>
                         <button class="fav-btn" onclick="toggleFavorite(this)">
                             <i class="fa-regular fa-heart"></i>
                         </button>
@@ -148,7 +147,6 @@ session_start();
                     <h3>Electronics</h3>
                     <p class="product-date">Date: 20 Nov 2026</p>
                     <div class="product-info">
-                        <span>⭐ 4.8 Rating</span>
                         <button class="fav-btn" onclick="toggleFavorite(this)">
                             <i class="fa-regular fa-heart"></i>
                         </button>
@@ -163,7 +161,6 @@ session_start();
                     <h3>Fashion</h3>
                     <p class="product-date">Date: 20 Nov 2026</p>
                     <div class="product-info">
-                        <span>⭐ 4.5 Rating</span>
                         <button class="fav-btn" onclick="toggleFavorite(this)">
                             <i class="fa-regular fa-heart"></i>
                         </button>
@@ -178,7 +175,6 @@ session_start();
                     <h3>Shoes</h3>
                     <p class="product-date">Date: 20 Nov 2026</p>
                     <div class="product-info">
-                        <span>⭐ 4.7 Rating</span>
                         <button class="fav-btn" onclick="toggleFavorite(this)">
                             <i class="fa-regular fa-heart"></i>
                         </button>
@@ -193,7 +189,6 @@ session_start();
                     <h3>Accessories</h3>
                     <p class="product-date">Date: 20 Nov 2026</p>
                     <div class="product-info">
-                        <span>⭐ 4.9 Rating</span>
                         <button class="fav-btn" onclick="toggleFavorite(this)">
                             <i class="fa-regular fa-heart"></i>
                         </button>
@@ -225,7 +220,6 @@ session_start();
             <h3>Smart Phone</h3>
             <p>📅 20 November 2026</p>
             <div class="product-info">
-                <span>⭐ 4.8 Rating</span>
                 <button class="fav-btn" onclick="toggleFavorite(this)">
                     <i class="fa-regular fa-heart"></i>
                 </button>
@@ -243,7 +237,6 @@ session_start();
             <h3>Laptop</h3>
             <p>📅 20 November 2026</p>
             <div class="product-info">
-                <span>⭐ 4.9 Rating</span>
                 <button class="fav-btn" onclick="toggleFavorite(this)">
                     <i class="fa-regular fa-heart"></i>
                 </button>
@@ -261,7 +254,6 @@ session_start();
             <h3>Smart Watch</h3>
             <p>📅 20 November 2026</p>
             <div class="product-info">
-                <span>⭐ 4.7 Rating</span>
                 <button class="fav-btn" onclick="toggleFavorite(this)">
                     <i class="fa-regular fa-heart"></i>
                 </button>
@@ -279,7 +271,6 @@ session_start();
             <h3>Headphone</h3>
             <p>📅 20 November 2026</p>
             <div class="product-info">
-                <span>⭐ 4.8 Rating</span>
                 <button class="fav-btn" onclick="toggleFavorite(this)">
                     <i class="fa-regular fa-heart"></i>
                 </button>

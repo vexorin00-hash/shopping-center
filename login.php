@@ -49,18 +49,25 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
+    <link rel="stylesheet" href="style2.css">
 </head>
 <body>
-    <h1>Login</h1>
-    <?php if ($message !== ""): ?>
-        <p><?= htmlspecialchars($message, ENT_QUOTES, "UTF-8") ?></p>
-    <?php endif; ?>
-    <form method="post" action="login.php">
-        <label>Username:</label><br>
-        <input type="text" name="username" maxlength="15" required><br><br>
-        <label>Password:</label><br>
-        <input type="password" name="password" required><br><br>
-        <button type="submit">Login</button>
-    </form>
+    <main class="auth-page">
+        <section class="auth-card">
+            <h1>Welcome back</h1>
+            <p>Sign in to your Techva account.</p>
+            <?php if ($message !== ""): ?>
+                <p class="auth-message" role="status"><?= htmlspecialchars($message, ENT_QUOTES, "UTF-8") ?></p>
+            <?php endif; ?>
+            <form method="post" action="login.php">
+                <label for="username">Username</label>
+                <input id="username" type="text" name="username" maxlength="15" autocomplete="username" required>
+                <label for="password">Password</label>
+                <input id="password" type="password" name="password" autocomplete="current-password" required>
+                <button type="submit">Login</button>
+            </form>
+            <a href="register.php">Create an account</a>
+        </section>
+    </main>
 </body>
 </html>
