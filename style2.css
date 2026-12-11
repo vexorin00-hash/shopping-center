@@ -111,3 +111,12 @@ body {
     font-size: 13px;
     line-height: 1.5;
 }
+
+.auth-brand { display: inline-flex !important; align-items: center; gap: 8px; margin: 0 0 35px !important; color: var(--auth-ink) !important; font: 800 19px/1 'Manrope', sans-serif; letter-spacing: -.05em; text-decoration: none !important; }
+.auth-brand > span:last-child { margin-left: -8px; color: var(--auth-brand); }
+.auth-brand-mark { display: grid; width: 32px; height: 32px; place-items: center; color: #18213d; background: #d9ef88; border-radius: 10px; font-size: 15px; }
+.auth-card .auth-eyebrow { margin: 0 0 10px !important; color: var(--auth-brand) !important; font-size: 10px !important; font-weight: 800; letter-spacing: .15em; }
+.auth-card .auth-switch { margin: 17px 0 0 !important; color: var(--auth-muted); font-size: 12px !important; text-align: center; }
+.auth-switch a { margin: 0 0 0 3px; font-size: inherit; }
+.auth-card .auth-home-link { display: block; width: fit-content; margin: 15px auto 0; color: #8991a2; font-size: 11px; text-align: center; }
+.auth-card .auth-home-link:hover { color: var(--auth-brand); }

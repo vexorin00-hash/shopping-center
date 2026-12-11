@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/../connect.php";
+require_once __DIR__ . "/../store-schema.php";
 
 $message = "";
 $messageIsError = false;
@@ -9,6 +10,7 @@ $uploadDirectory = realpath(__DIR__ . "/../uploads/products");
 
 // Add the optional product details columns if this database still has the older table layout.
 try {
+    ensureStoreTables($conn);
     $columnResult = $conn->query("SHOW COLUMNS FROM `product`");
     $existingColumns = [];
     while ($column = $columnResult->fetch_assoc()) {
@@ -21,6 +23,9 @@ try {
     }
     if (!in_array("image", $existingColumns, true)) {
         $missingColumns[] = "ADD COLUMN `image` VARCHAR(255) NULL";
+    }
+    if (!in_array("stock", $existingColumns, true)) {
+        $missingColumns[] = "ADD COLUMN `stock` INT UNSIGNED NOT NULL DEFAULT 0";
     }
     if ($missingColumns !== []) {
         $conn->query("ALTER TABLE `product` " . implode(", ", $missingColumns));
@@ -64,19 +69,28 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && $schemaError === "") {
                 $stmt = $conn->prepare("DELETE FROM `product` WHERE id = ?");
                 $stmt->bind_param("i", $productId);
                 if ($stmt->execute() && $stmt->affected_rows === 1) {
+                    $stmt->close();
+                    foreach (["store_cart", "store_favorites", "store_saved_items"] as $storeTable) {
+                        $cleanup = $conn->prepare("DELETE FROM `{$storeTable}` WHERE product_id = ?");
+                        $cleanup->bind_param("i", $productId);
+                        $cleanup->execute();
+                        $cleanup->close();
+                    }
                     removeProductImage($existing["image"] ?? null);
                     $message = "Product deleted successfully.";
                 } else {
                     $message = "Could not delete product: " . $stmt->error;
                     $messageIsError = true;
+                    $stmt->close();
                 }
-                $stmt->close();
             }
         }
     } elseif ($action === "save") {
         $productName = trim($_POST["product_name"] ?? "");
+        $stockInput = trim($_POST["stock"] ?? "");
         $rateInput = trim($_POST["rate"] ?? "");
         $description = trim($_POST["description"] ?? "");
+        $stock = filter_var($stockInput, FILTER_VALIDATE_INT, ["options" => ["min_range" => 0]]);
         $rate = filter_var($rateInput, FILTER_VALIDATE_FLOAT);
         $isEdit = (($_POST["mode"] ?? "add") === "edit");
         $oldImage = null;
@@ -84,8 +98,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && $schemaError === "") {
         if ($isEdit && !$productId) {
             $message = "Invalid product selected.";
             $messageIsError = true;
-        } elseif ($productName === "" || $description === "" || $rateInput === "") {
+        } elseif ($productName === "" || $description === "" || $rateInput === "" || $stockInput === "") {
             $message = "Please fill in all fields.";
+            $messageIsError = true;
+        } elseif ($stock === false) {
+            $message = "Enter a valid non-negative whole number for stock.";
             $messageIsError = true;
         } elseif ($rate === false || $rate < 0) {
             $message = "Enter a valid non-negative rate.";
@@ -146,14 +163,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && $schemaError === "") {
 
             if (!$messageIsError) {
                 if ($isEdit && $newImagePath === null) {
-                    $stmt = $conn->prepare("UPDATE `product` SET product_name = ?, rate = ?, description = ? WHERE id = ?");
-                    $stmt->bind_param("sdsi", $productName, $rate, $description, $productId);
+                    $stmt = $conn->prepare("UPDATE `product` SET product_name = ?, stock = ?, rate = ?, description = ? WHERE id = ?");
+                    $stmt->bind_param("sidsi", $productName, $stock, $rate, $description, $productId);
                 } elseif ($isEdit) {
-                    $stmt = $conn->prepare("UPDATE `product` SET product_name = ?, rate = ?, description = ?, image = ? WHERE id = ?");
-                    $stmt->bind_param("sdssi", $productName, $rate, $description, $newImagePath, $productId);
+                    $stmt = $conn->prepare("UPDATE `product` SET product_name = ?, stock = ?, rate = ?, description = ?, image = ? WHERE id = ?");
+                    $stmt->bind_param("sidssi", $productName, $stock, $rate, $description, $newImagePath, $productId);
                 } else {
-                    $stmt = $conn->prepare("INSERT INTO `product` (product_name, rate, description, image) VALUES (?, ?, ?, ?)");
-                    $stmt->bind_param("sdss", $productName, $rate, $description, $newImagePath);
+                    $stmt = $conn->prepare("INSERT INTO `product` (product_name, stock, rate, description, image) VALUES (?, ?, ?, ?, ?)");
+                    $stmt->bind_param("sidss", $productName, $stock, $rate, $description, $newImagePath);
                 }
 
                 if ($stmt && $stmt->execute()) {
@@ -193,6 +210,7 @@ if ($schemaError === "" && $_SERVER["REQUEST_METHOD"] === "GET" && isset($_GET["
 }
 
 $productsResult = $conn->query("SELECT * FROM `product` ORDER BY id DESC");
+$activeNav = "products";
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -202,9 +220,14 @@ $productsResult = $conn->query("SELECT * FROM `product` ORDER BY id DESC");
     <title>Products</title>
     <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-    <main class="page-content">
-        <h1><?= $editingProduct ? "Edit Product" : "Add Product" ?></h1>
+<body class="admin-layout">
+    <?php require __DIR__ . "/sidebar.php"; ?>
+    <main class="content-panel">
+    <div class="page-content">
+        <div class="page-heading-row">
+            <div><p class="eyebrow">STORE MANAGEMENT</p><h1><?= $editingProduct ? "Edit product" : "Products" ?></h1><p class="page-subtitle">Manage your catalogue, pricing and inventory in one place.</p></div>
+            <a class="heading-action" href="product.php#product-form">＋ <span>Add product</span></a>
+        </div>
         <?php if ($schemaError !== ""): ?>
             <p class="form-message form-message-error" role="alert"><?= htmlspecialchars($schemaError, ENT_QUOTES, "UTF-8") ?></p>
         <?php endif; ?>
@@ -212,7 +235,7 @@ $productsResult = $conn->query("SELECT * FROM `product` ORDER BY id DESC");
             <p class="form-message<?= $messageIsError ? " form-message-error" : "" ?>" role="status"><?= htmlspecialchars($message, ENT_QUOTES, "UTF-8") ?></p>
         <?php endif; ?>
 
-        <form class="product-form" method="post" action="product.php" enctype="multipart/form-data">
+        <form class="product-form" id="product-form" method="post" action="product.php" enctype="multipart/form-data">
             <input type="hidden" name="action" value="save">
             <input type="hidden" name="mode" value="<?= $editingProduct ? "edit" : "add" ?>">
             <?php if ($editingProduct): ?>
@@ -223,6 +246,9 @@ $productsResult = $conn->query("SELECT * FROM `product` ORDER BY id DESC");
 
             <label for="rate">Rate:</label>
             <input id="rate" type="number" name="rate" min="0" step="0.01" placeholder="Enter rate" value="<?= htmlspecialchars((string) ($editingProduct["rate"] ?? ""), ENT_QUOTES, "UTF-8") ?>" required>
+
+            <label for="stock">Stock:</label>
+            <input id="stock" type="number" name="stock" min="0" step="1" placeholder="Enter stock quantity" value="<?= htmlspecialchars((string) ($editingProduct["stock"] ?? "0"), ENT_QUOTES, "UTF-8") ?>" required>
 
             <label for="description">Description:</label>
             <textarea id="description" name="description" placeholder="Enter product description" rows="4" required><?= htmlspecialchars($editingProduct["description"] ?? "", ENT_QUOTES, "UTF-8") ?></textarea>
@@ -242,7 +268,7 @@ $productsResult = $conn->query("SELECT * FROM `product` ORDER BY id DESC");
             <h2>Saved Products</h2>
             <div class="product-table-wrap">
                 <table class="product-table">
-                    <thead><tr><th>Image</th><th>Product Name</th><th>Description</th><th>Category ID</th><th>Rate</th><th>Action</th></tr></thead>
+                    <thead><tr><th>Image</th><th>Product Name</th><th>Description</th><th>Category ID</th><th>Rate</th><th>Stock</th><th>Action</th></tr></thead>
                     <tbody>
                     <?php while ($product = $productsResult->fetch_assoc()): ?>
                         <tr>
@@ -251,6 +277,7 @@ $productsResult = $conn->query("SELECT * FROM `product` ORDER BY id DESC");
                             <td><?= htmlspecialchars($product["description"] ?? "", ENT_QUOTES, "UTF-8") ?></td>
                             <td><?= htmlspecialchars((string) ($product["category_id"] ?? ""), ENT_QUOTES, "UTF-8") ?></td>
                             <td><?= htmlspecialchars(number_format((float) ($product["rate"] ?? 0), 2, ".", ","), ENT_QUOTES, "UTF-8") ?></td>
+                            <td><?= htmlspecialchars((string) ($product["stock"] ?? 0), ENT_QUOTES, "UTF-8") ?></td>
                             <td class="product-actions">
                                 <a class="edit-button" href="product.php?edit=<?= (int) $product["id"] ?>">Edit</a>
                                 <form method="post" action="product.php" onsubmit="return confirm('Delete this product?');">
@@ -265,6 +292,7 @@ $productsResult = $conn->query("SELECT * FROM `product` ORDER BY id DESC");
                 </table>
             </div>
         </section>
+    </div>
     </main>
 </body>
 </html>
